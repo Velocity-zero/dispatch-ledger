@@ -1,0 +1,60 @@
+{
+ "name": "sc04_dispatched",
+ "world": {
+  "seed": 69208,
+  "stock": {
+   "MIXER": 40,
+   "FAN": 40,
+   "OVEN": 40,
+   "HEATER": 40
+  }
+ },
+ "script": [
+  {
+   "op": "events",
+   "events": [
+    {
+     "event_id": "C-74:1",
+     "customer_id": "C-74",
+     "seq": 1,
+     "type": "ORDER_PLACED",
+     "payload": {
+      "order_id": "O-271",
+      "sku": "MIXER",
+      "qty": 1,
+      "amount": 120,
+      "address": "64 Lake Road"
+     },
+     "received_tick": 0
+    }
+   ]
+  },
+  {
+   "op": "drain",
+   "now": 1
+  },
+  {
+   "op": "advance",
+   "ticks": 10
+  },
+  {
+   "op": "events",
+   "events": [
+    {
+     "event_id": "C-74:2",
+     "customer_id": "C-74",
+     "seq": 2,
+     "type": "ORDER_CANCELLED",
+     "payload": {
+      "order_id": "O-271"
+     },
+     "received_tick": 0
+    }
+   ]
+  },
+  {
+   "op": "drain",
+   "now": 2
+  }
+ ]
+}

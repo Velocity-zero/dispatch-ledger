@@ -1,0 +1,39 @@
+{
+ "note": "Expected final order states and decisions for sc01-sc04. sc05 and sc06 are intentionally not given.",
+ "expected": {
+  "sc01_basic": {
+   "orders": {
+    "O-250": "COMPLETED",
+    "O-253": "COMPLETED",
+    "O-254": "FAILED",
+    "O-257": "FAILED",
+    "O-262": "COMPLETED"
+   },
+   "decisions": []
+  },
+  "sc02_ordering": {
+   "orders": {
+    "O-263": "CANCELLED"
+   },
+   "decisions": []
+  },
+  "sc03_gap": {
+   "orders": {
+    "O-265": "COMPLETED",
+    "O-266": "COMPLETED"
+   },
+   "decisions": [
+    "GAP_SKIPPED|C-72|2|None",
+    "LATE_DROPPED|C-72|2|O-270"
+   ]
+  },
+  "sc04_dispatched": {
+   "orders": {
+    "O-271": "CANCEL_REJECTED"
+   },
+   "decisions": [
+    "CANCEL_REJECTED|C-74|2|O-271"
+   ]
+  }
+ }
+}

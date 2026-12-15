@@ -1,0 +1,93 @@
+{
+ "name": "sc01_basic",
+ "world": {
+  "seed": 580159,
+  "stock": {
+   "MIXER": 40,
+   "FAN": 40,
+   "OVEN": 40,
+   "HEATER": 40
+  }
+ },
+ "script": [
+  {
+   "op": "events",
+   "events": [
+    {
+     "event_id": "C-59:1",
+     "customer_id": "C-59",
+     "seq": 1,
+     "type": "ORDER_PLACED",
+     "payload": {
+      "order_id": "O-250",
+      "sku": "MIXER",
+      "qty": 1,
+      "amount": 120,
+      "address": "45 Lake Road"
+     },
+     "received_tick": 0
+    },
+    {
+     "event_id": "C-61:1",
+     "customer_id": "C-61",
+     "seq": 1,
+     "type": "ORDER_PLACED",
+     "payload": {
+      "order_id": "O-253",
+      "sku": "MIXER",
+      "qty": 3,
+      "amount": 120,
+      "address": "7 Lake Road"
+     },
+     "received_tick": 0
+    },
+    {
+     "event_id": "C-62:1",
+     "customer_id": "C-62",
+     "seq": 1,
+     "type": "ORDER_PLACED",
+     "payload": {
+      "order_id": "O-254",
+      "sku": "MIXER",
+      "qty": 90,
+      "amount": 120,
+      "address": "96 Lake Road"
+     },
+     "received_tick": 0
+    },
+    {
+     "event_id": "C-64:1",
+     "customer_id": "C-64",
+     "seq": 1,
+     "type": "ORDER_PLACED",
+     "payload": {
+      "order_id": "O-257",
+      "sku": "MIXER",
+      "qty": 3,
+      "amount": 1500,
+      "address": "5 Lake Road"
+     },
+     "received_tick": 0
+    },
+    {
+     "event_id": "C-67:1",
+     "customer_id": "C-67",
+     "seq": 1,
+     "type": "ORDER_PLACED",
+     "payload": {
+      "order_id": "O-262",
+      "sku": "MIXER",
+      "qty": 1,
+      "amount": 250,
+      "address": "2 Lake Road"
+     },
+     "received_tick": 0
+    }
+   ]
+  },
+  {
+   "op": "drain",
+   "now": 1
+  }
+ ]
+}
