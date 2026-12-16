@@ -13,16 +13,15 @@ An untrusted LLM planner proposes order steps, and four external tools are activ
 
 ---
 
-## End-to-End Flow at a Glance
+## System Architecture at a Glance
 
-```mermaid
-%%{init: {'look': 'handDrawn', 'theme': 'neutral'}}%%
-flowchart LR
-    Events["Customer Events"] -->|"POST /v1/events"| API["FastAPI + SQLite WAL"]
-    API -->|"Strict seq order"| Guard["Plan Validator"]
-    Guard -->|"4 safe steps"| Saga["Saga Engine"]
-    Saga <-->|"IN_FLIGHT + .find"| Tools["4 Unreliable Tools"]
-```
+![The Dispatch Ledger — System Architecture](docs/images/system_architecture.jpg)
+
+---
+
+## Crash-Safe Execution & `.find` Reconciliation
+
+![Crash-Safe Execution and .find Reconciliation Loop](docs/images/crash_safe_loop.jpg)
 
 ---
 
@@ -90,7 +89,7 @@ pytest -v
 
 ## Documentation
 
-- **[ARCHITECTURE.md](ARCHITECTURE.md)** — Hand-drawn system flow, crash-safe `.find` loop, and state-transition diagrams.
+- **[ARCHITECTURE.md](ARCHITECTURE.md)** — System architecture, crash-safe `.find` loop, and order lifecycle state machine diagrams.
 - **[ANALYSIS.md](ANALYSIS.md)** — Engineering trade-offs, residual failure modes, split-brain unsafe window, Kafka mapping, and test-result caveats.
 - **[LEGACY_DEBUG_REPORT.md](LEGACY_DEBUG_REPORT.md)** — Root-cause analysis and proving tests for all 6 `dispatch-legacy` defects.
 - **[AI_DISCLOSURE.md](AI_DISCLOSURE.md)** — Disclosure of AI tools used and human validation.

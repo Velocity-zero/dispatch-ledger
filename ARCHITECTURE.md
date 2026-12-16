@@ -2,16 +2,7 @@
 
 ## 1. High-Level System Flow
 
-```mermaid
-%%{init: {'look': 'handDrawn', 'theme': 'neutral'}}%%
-flowchart LR
-    Events["Customer Events"] -->|"POST /v1/events (202)"| API["Dispatch Ledger API"]
-    API -->|"Durable commit"| DB[("SQLite WAL Store")]
-    DB -->|"Strict seq + 5-tick gap"| Validator["Plan Validator"]
-    Validator -->|"4 validated steps"| Saga["Saga Engine"]
-    Saga <-->|"Scoped tokens + .find"| Tools["4 Unreliable Tools"]
-    Saga -->|"State + Audit Log"| DB
-```
+![The Dispatch Ledger — System Architecture](docs/images/system_architecture.jpg)
 
 - **Durable Ingest:** Every event commits to SQLite (`WAL` + `synchronous=FULL`) before returning `202`. Identical duplicates are ignored, conflicts keep the first event (`EVENT_CONFLICT`), and missing sequences skip after 5 ticks (`GAP_SKIPPED` / `LATE_DROPPED`).
 - **Untrusted Planner Guard:** `app/validator.py` rejects unknown tools, forbidden scopes, cycles, and bad arguments—and always renders the customer notification body deterministically in code.
@@ -21,37 +12,17 @@ flowchart LR
 
 ## 2. Crash-Safe Execution Loop
 
-```mermaid
-%%{init: {'look': 'handDrawn', 'theme': 'neutral'}}%%
-flowchart LR
-    Intent["1. Commit IN_FLIGHT to SQLite"] --> Call["2. Call External Tool"]
-    Call --> Outcome{"Crash or 5xx / 504?"}
-    Outcome -->|"200 OK"| Advance["Mark SUCCEEDED & Advance"]
-    Outcome -->|"Yes"| Find["3. Restart / Recover: Call .find"]
-    Find --> Exists{"Effect exists?"}
-    Exists -->|"Yes (No duplicate)"| Advance
-    Exists -->|"No"| Retry["Retry (max 3 attempts)"] --> Intent
-```
+![Crash-Safe Execution and .find Reconciliation Loop](docs/images/crash_safe_loop.jpg)
 
 - **Intent before side effect:** `saga_steps.status = 'IN_FLIGHT'` is durably committed *before* every outbound mutation.
 - **Read-back before retry:** On any crash recovery (`ORCH_CRASH_AT` / `os._exit(1)`) or `5xx`/`504` timeout, the engine **always** queries the domain's `.find` endpoint (`inventory.find`, `payments.find`, `shipments.find`, `notifications.find`) before retrying—preventing double charges and duplicate shipments.
 
 ---
 
-## 3. Compensation & Cancellation State Transitions
+## 3. Order Lifecycle, Compensation & Cancellation
 
-```mermaid
-%%{init: {'look': 'handDrawn', 'theme': 'neutral'}}%%
-stateDiagram-v2
-    [*] --> REJECTED_PLAN: "Invalid plan (0 tool calls)"
-    [*] --> PENDING: "Valid 4-step plan"
-    PENDING --> COMPLETED: "All 4 steps succeed"
-    PENDING --> FAILED: "reserve/charge/ship fails -> refund + release"
-    PENDING --> NOTICE_PENDING: "notify fails (no refund/release)"
-    NOTICE_PENDING --> COMPLETED: "Retry succeeds on newer now"
-    NOTICE_PENDING --> NEEDS_HUMAN: "2 newer-now retries fail"
-    COMPLETED --> CANCELLED: "shipments.cancel 200 -> refund + release"
-    COMPLETED --> CANCEL_REJECTED: "shipments.cancel 409 (dispatched)"
-    NOTICE_PENDING --> CANCELLED: "shipments.cancel 200 -> refund + release"
-    NEEDS_HUMAN --> CANCELLED: "shipments.cancel 200 -> refund + release"
-```
+![Order Lifecycle, Compensation and Cancellation State Transitions](docs/images/state_transitions.jpg)
+
+- **Forward Failure Compensation:** Permanent failures on `reserve`, `charge`, or `ship` roll back completed steps in reverse (`payments.refund` -> `inventory.release`) and mark the order `FAILED`.
+- **Notification Degraded Path:** If `notify` fails after `ship` succeeded, the order enters `NOTICE_PENDING` with **no** refund/release and retries once per strictly newer `now` tick before escalating to `NEEDS_HUMAN` after 2 failed drain retries.
+- **Cancellation Rules:** Orders in `COMPLETED`, `NOTICE_PENDING`, or `NEEDS_HUMAN` call `shipments.cancel`—succeeding (`200`) triggers refund + release (`CANCELLED`), while already-dispatched shipments (`409`) transition to `CANCEL_REJECTED` with zero compensation.
